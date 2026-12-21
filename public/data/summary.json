@@ -1,0 +1,12 @@
+{
+  "source": "amazon_products.csv",
+  "generated_at": "2026-12-19T15:57:56+00:00",
+  "total_rows": 1426337,
+  "valid_price_rows": 1393565,
+  "sampled_rows": 100000,
+  "skipped_rows": 0,
+  "sample_seed": 42,
+  "min_price": 0.01,
+  "max_price": 19731.81,
+  "categories": 248
+}
