@@ -1,6 +1,6 @@
 export type SearchResult = {
-  index: number; // -1 kalau tidak ditemukan
-  comparisons: number; // jumlah perbandingan yang dieksekusi
+  index: number;
+  comparisons: number;
 };
 
 export function binarySearchIterative(
@@ -24,4 +24,24 @@ export function binarySearchIterative(
   }
 
   return { index: -1, comparisons };
+}
+
+export function binarySearchRecursive(
+  sorted: readonly number[],
+  target: number,
+): SearchResult {
+  function search(low: number, high: number): SearchResult {
+    if (low > high) return { index: -1, comparisons: 0 };
+
+    const mid = low + Math.floor((high - low) / 2);
+    const value = sorted[mid];
+
+    if (value === target) return { index: mid, comparisons: 1 };
+
+    const next = target < value ? search(low, mid - 1) : search(mid + 1, high);
+
+    return { index: next.index, comparisons: next.comparisons + 2 };
+  }
+
+  return search(0, sorted.length - 1);
 }
