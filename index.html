@@ -1,13 +1,319 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>bisectlab</title>
+    <title>BisectLab — Binary Search Playground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
-    <div id="app"></div>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <span class="ring-mark" aria-hidden="true"></span>
+        <span>BisectLab</span>
+      </a>
+      <span id="status" class="status-chip" role="status">Memuat data…</span>
+    </header>
+
+    <main class="container">
+      <div class="grid">
+        <section class="panel panel--form" aria-labelledby="form-title">
+          <h1 id="form-title" class="panel-title">Pencarian Binary Search</h1>
+          <p class="panel-intro">
+            Cari harga produk pada <em>n</em> produk termurah dengan binary
+            search iteratif atau rekursif.
+          </p>
+
+          <form id="search-form" novalidate>
+            <div class="field">
+              <label for="n-input">Ukuran input n</label>
+              <input
+                id="n-input"
+                name="n"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="100000"
+                step="1"
+                value="100000"
+                aria-describedby="n-hint n-error"
+              />
+              <p id="n-hint" class="caption">
+                Bilangan bulat 1–100.000, diambil dari n produk termurah.
+              </p>
+              <div
+                class="presets"
+                role="group"
+                aria-label="Pilihan cepat ukuran input"
+              >
+                <button
+                  type="button"
+                  class="chip"
+                  data-preset="1"
+                  aria-pressed="false"
+                >
+                  1
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-preset="10"
+                  aria-pressed="false"
+                >
+                  10
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-preset="100"
+                  aria-pressed="false"
+                >
+                  100
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-preset="1000"
+                  aria-pressed="false"
+                >
+                  1.000
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-preset="10000"
+                  aria-pressed="false"
+                >
+                  10.000
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-preset="100000"
+                  aria-pressed="false"
+                >
+                  100.000
+                </button>
+              </div>
+              <p id="n-error" class="error" hidden>
+                <svg class="error-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7.5v5.5M12 16.5h.01" />
+                </svg>
+                <span></span>
+              </p>
+            </div>
+
+            <div class="field">
+              <label for="target-input">Target harga (USD)</label>
+              <input
+                id="target-input"
+                name="target"
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                min="0"
+                placeholder="mis. 19.99"
+                aria-describedby="target-hint target-error"
+              />
+              <p id="target-hint" class="caption">Masukkan harga dalam USD.</p>
+              <p id="target-error" class="error" hidden>
+                <svg class="error-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7.5v5.5M12 16.5h.01" />
+                </svg>
+                <span></span>
+              </p>
+            </div>
+
+            <fieldset class="field">
+              <legend>Algoritma</legend>
+              <div class="segmented">
+                <label>
+                  <input
+                    type="radio"
+                    name="algorithm"
+                    value="iterative"
+                    checked
+                  />
+                  <span>Iteratif</span>
+                </label>
+                <label>
+                  <input type="radio" name="algorithm" value="recursive" />
+                  <span>Rekursif</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <button
+              id="search-button"
+              class="btn-primary"
+              type="submit"
+              disabled
+            >
+              <span>Cari</span>
+              <span class="btn-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </button>
+          </form>
+        </section>
+
+        <section
+          class="panel answer-panel panel--result"
+          id="result"
+          aria-labelledby="result-title"
+          aria-live="polite"
+        >
+          <h2 id="result-title" class="panel-title">Hasil Pencarian</h2>
+          <p id="result-empty" class="empty">Memuat data produk…</p>
+
+          <div id="result-body" hidden>
+            <div class="status-row">
+              <span id="result-status" class="status-chip"></span>
+            </div>
+
+            <div id="product" class="product-well" hidden>
+              <div
+                id="product-initials"
+                class="product-initials"
+                aria-hidden="true"
+              ></div>
+              <div class="product-info">
+                <p id="product-title" class="product-title"></p>
+                <p class="caption product-meta">
+                  <span id="product-asin"></span> · Rating
+                  <span id="product-stars"></span> ·
+                  <span id="product-reviews"></span>
+                </p>
+              </div>
+              <p class="price">
+                <span class="currency" aria-hidden="true">$</span>
+                <span id="product-price"></span>
+              </p>
+            </div>
+
+            <dl class="figures">
+              <div class="figure-well">
+                <dt>Posisi (index)</dt>
+                <dd id="metric-index"></dd>
+              </div>
+              <div class="figure-well">
+                <dt>Perbandingan</dt>
+                <dd id="metric-comparisons"></dd>
+              </div>
+              <div class="figure-well">
+                <dt>Waktu rata-rata</dt>
+                <dd>
+                  <span id="metric-time"></span>
+                  <span class="unit">µs</span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="panel panel--table" aria-labelledby="table-title">
+          <h2 id="table-title" class="panel-title">
+            Perbandingan Running Time
+          </h2>
+          <p id="table-empty" class="empty">
+            Tekan Cari untuk membandingkan waktu iteratif dan rekursif.
+          </p>
+          <div id="table-wrap" hidden>
+            <div class="table-border">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Algoritma</th>
+                    <th scope="col">Waktu rata-rata</th>
+                    <th scope="col">Total waktu</th>
+                    <th scope="col">Perbandingan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr id="row-iterative">
+                    <th scope="row">Iteratif</th>
+                    <td data-label="Waktu rata-rata">
+                      <span class="cell-value">
+                        <span id="iter-average"></span>
+                        <span class="unit">µs</span>
+                      </span>
+                    </td>
+                    <td data-label="Total waktu">
+                      <span class="cell-value">
+                        <span id="iter-total"></span>
+                        <span class="unit">ms</span>
+                      </span>
+                    </td>
+                    <td data-label="Perbandingan">
+                      <span class="cell-value" id="iter-comparisons"></span>
+                    </td>
+                  </tr>
+                  <tr id="row-recursive">
+                    <th scope="row">Rekursif</th>
+                    <td data-label="Waktu rata-rata">
+                      <span class="cell-value">
+                        <span id="rec-average"></span>
+                        <span class="unit">µs</span>
+                      </span>
+                    </td>
+                    <td data-label="Total waktu">
+                      <span class="cell-value">
+                        <span id="rec-total"></span>
+                        <span class="unit">ms</span>
+                      </span>
+                    </td>
+                    <td data-label="Perbandingan">
+                      <span class="cell-value" id="rec-comparisons"></span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="caption table-note">
+              Total waktu untuk
+              <span id="repetitions-count"></span> pencarian. Baris disorot
+              mengikuti algoritma yang dipilih.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel panel--chart" aria-labelledby="chart-title">
+          <h2 id="chart-title" class="panel-title">Grafik Running Time</h2>
+          <p id="chart-empty" class="empty">
+            Grafik muncul setelah kamu menekan Cari.
+          </p>
+          <div id="chart-wrap" hidden>
+            <div class="chart-box">
+              <canvas
+                id="time-chart"
+                role="img"
+                aria-label="Grafik waktu rata-rata pencarian iteratif dan rekursif terhadap ukuran input"
+              ></canvas>
+            </div>
+            <p class="caption chart-note">
+              Waktu rata-rata per pencarian (µs) terhadap ukuran input n pada
+              target yang sama.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <p class="footnote caption">
+        Data: sampel 100.000 produk Amazon Products Dataset 2023, diurutkan
+        berdasarkan harga.
+      </p>
+    </main>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
