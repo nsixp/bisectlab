@@ -177,7 +177,7 @@ function renderChart(n: number, target: number, currentRow: BenchmarkRow) {
           type: 'logarithmic',
           title: {
             display: true,
-            text: 'Ukuran input n',
+            text: 'Ukuran input (n)',
             color: '#5a6475',
             font: { size: 13, weight: 500 },
           },
@@ -215,7 +215,6 @@ function renderChart(n: number, target: number, currentRow: BenchmarkRow) {
           align: 'start',
           labels: {
             usePointStyle: true,
-            pointStyle: 'circle',
             boxWidth: 8,
             boxHeight: 8,
             color: '#0b1220',
