@@ -28,3 +28,22 @@ export async function loadProducts(): Promise<Product[]> {
   if (!response.ok) throw new Error(`gagal memuat data: ${response.status}`);
   return (await response.json()) as Product[];
 }
+
+export type DatasetSummary = {
+  source: string;
+  generated_at: string;
+  total_rows: number;
+  valid_price_rows: number;
+  sampled_rows: number;
+  skipped_rows: number;
+  sample_seed: number;
+  min_price: number;
+  max_price: number;
+  categories: number;
+};
+
+export async function loadSummary(): Promise<DatasetSummary> {
+  const response = await fetch('/data/summary.json');
+  if (!response.ok) throw new Error(`gagal memuat ringkasan: ${response.status}`);
+  return (await response.json()) as DatasetSummary;
+}
