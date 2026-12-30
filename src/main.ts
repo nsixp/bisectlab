@@ -1,5 +1,10 @@
 import './style.css';
 import { buildPriceDataset, loadProducts, loadSummary } from './data.ts';
+import {
+  initBenchmarkPage,
+  setBenchmarkData,
+  setBenchmarkUnavailable,
+} from './pages/benchmark.ts';
 import { updateHome } from './pages/home.ts';
 import {
   initSearchPage,
@@ -16,6 +21,7 @@ const $ = <T extends HTMLElement>(selector: string): T => {
 
 initRouter();
 initSearchPage();
+initBenchmarkPage();
 
 async function init() {
   const statusEl = $<HTMLSpanElement>('#status');
@@ -31,11 +37,13 @@ async function init() {
     statusEl.classList.add('is-success');
     updateHome(summary, prices.length);
     setSearchData(products, prices);
+    setBenchmarkData(prices);
   } catch (error) {
     console.error(error);
     statusEl.textContent = 'Gagal memuat data';
     statusEl.classList.add('is-error');
     setSearchUnavailable();
+    setBenchmarkUnavailable();
   }
 }
 

@@ -508,18 +508,235 @@
           <p class="eyebrow">Benchmark</p>
           <h1 class="page-title">Running time iteratif vs rekursif</h1>
         </header>
+
         <section
-          class="panel placeholder"
-          aria-labelledby="benchmark-placeholder-title"
+          class="panel benchmark-controls"
+          aria-labelledby="benchmark-settings-title"
         >
-          <h2 id="benchmark-placeholder-title" class="panel-title">
-            Segera hadir
+          <h2 id="benchmark-settings-title" class="panel-title">
+            Pengaturan
           </h2>
-          <p class="caption">
-            Halaman Benchmark sedang disiapkan. Sementara itu, gunakan halaman
-            Cari untuk mencoba pencarian.
-          </p>
+          <div class="benchmark-fields">
+            <fieldset class="field">
+              <legend>Skenario</legend>
+              <div
+                class="presets"
+                role="group"
+                aria-label="Skenario benchmark"
+              >
+                <button
+                  type="button"
+                  class="chip"
+                  data-scenario="best"
+                  aria-pressed="false"
+                >
+                  Best
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-scenario="average"
+                  aria-pressed="false"
+                >
+                  Average
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-scenario="worst"
+                  aria-pressed="true"
+                >
+                  Worst
+                </button>
+              </div>
+              <p class="caption benchmark-hint">
+                Best: target di tengah · Average: target acak dari data ·
+                Worst: target tidak ada
+              </p>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend>Ukuran input</legend>
+              <div
+                class="presets"
+                role="group"
+                aria-label="Ukuran input benchmark"
+              >
+                <button
+                  type="button"
+                  class="chip"
+                  data-size="1"
+                  aria-pressed="true"
+                >
+                  1
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-size="10"
+                  aria-pressed="true"
+                >
+                  10
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-size="100"
+                  aria-pressed="true"
+                >
+                  100
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-size="1000"
+                  aria-pressed="true"
+                >
+                  1.000
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-size="10000"
+                  aria-pressed="true"
+                >
+                  10.000
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-size="100000"
+                  aria-pressed="true"
+                >
+                  100.000
+                </button>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="benchmark-actions">
+            <button
+              id="benchmark-run"
+              class="btn-primary benchmark-run"
+              type="button"
+              disabled
+            >
+              <span>Jalankan benchmark</span>
+              <span class="btn-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </button>
+            <p
+              id="benchmark-status"
+              class="caption benchmark-status"
+              role="status"
+            >
+              Memuat data…
+            </p>
+          </div>
         </section>
+
+        <div id="benchmark-results" class="benchmark-results" hidden>
+          <div class="benchmark-summary">
+            <div class="stat-well">
+              <p class="stat-label">Selisih rekursif vs iteratif</p>
+              <p class="stat-value" id="benchmark-diff">—</p>
+              <p class="caption benchmark-diff-label" id="benchmark-diff-label">
+                —
+              </p>
+            </div>
+            <div class="stat-well">
+              <p class="stat-label">Perbandingan maksimum</p>
+              <p class="stat-value" id="benchmark-max-comparisons">—</p>
+              <p class="caption">
+                pada n = <span id="benchmark-max-n">—</span>
+              </p>
+            </div>
+            <div class="stat-well">
+              <p class="stat-label">Ukuran diukur</p>
+              <p class="stat-value" id="benchmark-row-count">—</p>
+              <p class="caption">ukuran n</p>
+            </div>
+          </div>
+
+          <div class="benchmark-charts">
+            <section class="panel" aria-labelledby="benchmark-time-title">
+              <h2 id="benchmark-time-title" class="panel-title">
+                Running time
+              </h2>
+              <div class="chart-box">
+                <canvas
+                  id="benchmark-time-chart"
+                  role="img"
+                  aria-label="Grafik running time iteratif dan rekursif terhadap ukuran input"
+                ></canvas>
+              </div>
+              <p class="caption chart-note">
+                Waktu rata-rata per lookup (µs) terhadap ukuran input n (skala
+                logaritmik).
+              </p>
+            </section>
+
+            <section
+              class="panel"
+              aria-labelledby="benchmark-comparisons-title"
+            >
+              <h2
+                id="benchmark-comparisons-title"
+                class="panel-title"
+              >
+                Jumlah perbandingan
+              </h2>
+              <div class="chart-box">
+                <canvas
+                  id="benchmark-comparisons-chart"
+                  role="img"
+                  aria-label="Grafik jumlah perbandingan terukur dan batas maksimum terhadap ukuran input"
+                ></canvas>
+              </div>
+              <p class="caption chart-note">
+                Garis putus-putus abu-abu adalah batas maksimum
+                2(⌊log₂ n⌋ + 1).
+              </p>
+            </section>
+          </div>
+
+          <section class="panel" aria-labelledby="benchmark-table-title">
+            <div class="benchmark-table-head">
+              <h2 id="benchmark-table-title" class="panel-title">
+                Tabel hasil
+              </h2>
+              <button
+                id="benchmark-csv"
+                class="btn-secondary benchmark-csv"
+                type="button"
+              >
+                Unduh CSV
+              </button>
+            </div>
+            <div class="table-border">
+              <table
+                class="compare-table benchmark-table"
+                aria-label="Hasil benchmark per ukuran input"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">n</th>
+                    <th scope="col">Iteratif (µs)</th>
+                    <th scope="col">Rekursif (µs)</th>
+                    <th scope="col">Selisih</th>
+                    <th scope="col">Perbandingan</th>
+                    <th scope="col">Batas maks</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-tbody"></tbody>
+              </table>
+            </div>
+            <p id="benchmark-table-note" class="caption table-note"></p>
+          </section>
+        </div>
       </section>
 
       <section class="page" data-route="/analisis" hidden>
