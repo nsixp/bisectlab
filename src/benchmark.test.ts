@@ -81,9 +81,12 @@ describe('scenarioTargets', () => {
     expect(prices.slice(0, 10)).not.toContain(worst[0]);
 
     const average = scenarioTargets(prices, 10, 'average');
-    expect(average.length).toBeGreaterThanOrEqual(1);
-    expect(average.length).toBeLessThanOrEqual(16);
-    for (const value of average) expect(prices.slice(0, 10)).toContain(value);
+    expect(average).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it('average case membuang target duplikat dengan urutan asli', () => {
+    const dup = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5];
+    expect(scenarioTargets(dup, 10, 'average')).toEqual([1, 2, 3, 4, 5]);
   });
 
   it('n = 1 menghasilkan satu target', () => {
@@ -118,10 +121,21 @@ describe('benchmarkScenario', () => {
     expect(best.recursive.comparisons).toBe(1);
 
     const average = benchmarkScenario(prices, 10, 'average');
-    expect(average.iterative.comparisons).toBeGreaterThanOrEqual(1);
-    expect(average.iterative.comparisons).toBeLessThanOrEqual(8);
-    expect(average.recursive.comparisons).toBeGreaterThanOrEqual(1);
-    expect(average.recursive.comparisons).toBeLessThanOrEqual(8);
+    expect(average.targetCount).toBe(10);
+    expect(average.iterative.comparisons).toBeCloseTo(4.8, 10);
+    expect(average.recursive.comparisons).toBeCloseTo(4.8, 10);
+    expect(best.targetCount).toBe(1);
+    expect(worst.targetCount).toBe(1);
+  });
+
+  it('menolak n yang tidak valid', () => {
+    expect(() => benchmarkScenario(prices, 0, 'worst', 1)).toThrow(RangeError);
+    expect(() =>
+      benchmarkScenario(prices, prices.length + 1, 'worst', 1),
+    ).toThrow(RangeError);
+    expect(() => benchmarkScenario(prices, 1.5, 'worst', 1)).toThrow(
+      RangeError,
+    );
   });
 
   it('menolak repetitions yang tidak valid', () => {

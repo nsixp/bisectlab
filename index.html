@@ -433,7 +433,7 @@
             </p>
             <div id="table-wrap" hidden>
               <div class="table-border">
-                <table class="compare-table">
+                <table class="compare-table" aria-labelledby="table-title">
                   <thead>
                     <tr>
                       <th scope="col">Algoritma</th>
@@ -652,7 +652,7 @@
               <p class="stat-label">Perbandingan maksimum</p>
               <p class="stat-value" id="benchmark-max-comparisons">—</p>
               <p class="caption">
-                pada n = <span id="benchmark-max-n">—</span>
+                pada n = <span id="benchmark-max-n">—</span> · 2(⌊log₂ n⌋ + 1)
               </p>
             </div>
             <div class="stat-well">
@@ -936,11 +936,14 @@ T(n) = T(n/2) + 2, untuk n = 2^k, k &gt; 0</p>
             </h2>
             <div class="analysis-tables">
               <div>
-                <h3 class="analysis-subtitle">
+                <h3 id="analysis-worst-title" class="analysis-subtitle">
                   Worst case (target tidak ada)
                 </h3>
                 <div class="table-border">
-                  <table class="compare-table analysis-table">
+                  <table
+                    class="compare-table analysis-table"
+                    aria-labelledby="analysis-worst-title"
+                  >
                     <thead>
                       <tr>
                         <th scope="col">n</th>
@@ -999,11 +1002,14 @@ T(n) = T(n/2) + 2, untuk n = 2^k, k &gt; 0</p>
               </div>
 
               <div>
-                <h3 class="analysis-subtitle">
+                <h3 id="analysis-average-title" class="analysis-subtitle">
                   Average case (pohon sempurna n = 2^k − 1)
                 </h3>
                 <div class="table-border">
-                  <table class="compare-table analysis-table">
+                  <table
+                    class="compare-table analysis-table"
+                    aria-labelledby="analysis-average-title"
+                  >
                     <thead>
                       <tr>
                         <th scope="col">n</th>
@@ -1046,7 +1052,10 @@ T(n) = T(n/2) + 2, untuk n = 2^k, k &gt; 0</p>
               Iteratif vs rekursif
             </h2>
             <div class="table-border">
-              <table class="compare-table analysis-table">
+              <table
+                class="compare-table analysis-table"
+                aria-labelledby="analysis-compare-title"
+              >
                 <thead>
                   <tr>
                     <th scope="col">Aspek</th>

@@ -96,6 +96,9 @@ function selectedSizes(): number[] {
 }
 
 function updateRunState(): void {
+  for (const button of [...scenarioButtons, ...sizeButtons]) {
+    button.disabled = !ready || running;
+  }
   runButton.disabled = !ready || running || selectedSizes().length === 0;
 }
 
@@ -479,7 +482,7 @@ function downloadCsv(): void {
       row.recursiveUs.toFixed(3),
       row.diffPercent.toFixed(2),
       row.iterativeComparisons.toFixed(2),
-      row.maxComparisons,
+      row.maxComparisons.toFixed(2),
     ].join(','),
   );
 
