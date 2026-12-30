@@ -495,10 +495,11 @@
           class="panel"
           aria-labelledby="trace-title"
           id="trace-panel"
+          aria-live="polite"
           hidden
         >
           <h2 id="trace-title" class="panel-title">Langkah Pencarian</h2>
-          <ol id="trace-list" class="trace-list"></ol>
+          <ol id="trace-list" class="trace-list" role="list"></ol>
           <p id="trace-empty" class="caption" hidden></p>
         </section>
       </section>
@@ -743,19 +744,360 @@
         <header class="page-head">
           <p class="eyebrow">Analisis</p>
           <h1 class="page-title">Analisis kompleksitas</h1>
-        </header>
-        <section
-          class="panel placeholder"
-          aria-labelledby="analisis-placeholder-title"
-        >
-          <h2 id="analisis-placeholder-title" class="panel-title">
-            Segera hadir
-          </h2>
-          <p class="caption">
-            Halaman Analisis sedang disiapkan. Sementara itu, gunakan halaman
-            Cari untuk mencoba pencarian.
+          <p class="page-lead">
+            Ukuran masukan <em>n</em> = jumlah data terurut yang dicari.
+            Operasi dasar = perbandingan kunci target dengan elemen.
           </p>
-        </section>
+        </header>
+
+        <div class="analysis">
+          <section
+            class="panel analysis-panel"
+            aria-labelledby="analysis-convention-title"
+          >
+            <h2 id="analysis-convention-title" class="panel-title">
+              Konvensi penghitungan
+            </h2>
+            <ul class="analysis-list">
+              <li>
+                Cek <code>value === target</code> dihitung
+                <strong>1 perbandingan</strong>.
+              </li>
+              <li>
+                Jika belum cocok, cek <code>target &lt; value</code> dihitung
+                <strong>1 perbandingan</strong> lagi.
+              </li>
+              <li>
+                Jadi satu iterasi/level yang tidak berhenti =
+                <strong>2 perbandingan</strong>.
+              </li>
+            </ul>
+          </section>
+
+          <div class="analysis-grid">
+            <section
+              class="panel analysis-panel"
+              aria-labelledby="analysis-iterative-title"
+            >
+              <h2 id="analysis-iterative-title" class="panel-title">
+                Binary search iteratif
+              </h2>
+              <p class="analysis-text">
+                Jendela pencarian menyusut setengah setiap iterasi:
+                <code>n → n/2 → n/4 → … → 1</code>, sehingga maksimum
+                <code>⌊log₂ n⌋ + 1</code> iterasi.
+              </p>
+
+              <h3 class="analysis-subtitle">Best, worst, average case</h3>
+              <ul class="analysis-list">
+                <li>
+                  <strong>Best case</strong>: target langsung sama dengan
+                  elemen tengah → 1 perbandingan → Θ(1).
+                </li>
+                <li>
+                  <strong>Worst case</strong>: setiap iterasi yang gagal
+                  memakai 2 perbandingan, sehingga:
+                </li>
+              </ul>
+              <p class="formula">C_worst(n) = 2(⌊log₂ n⌋ + 1)</p>
+              <p class="analysis-text">
+                <strong>Average case</strong> — asumsikan target ada di salah
+                satu dari <em>n</em> posisi dengan peluang sama dan pohon
+                pencarian sempurna:
+              </p>
+              <p class="formula">
+                T_avg(n) = 2 log₂(n + 1) − 3 + 2 log₂(n + 1) / n
+              </p>
+              <p class="caption">
+                Sebanding dengan 2 log₂(n + 1) − 3, jadi T_avg(n) ∈ Θ(log n).
+              </p>
+
+              <h3 class="analysis-subtitle">Order of growth</h3>
+              <ul class="analysis-list">
+                <li>
+                  <strong>O(log n)</strong> — untuk n ≥ 2, dengan c = 4 dan
+                  n₀ = 2:
+                  <p class="formula">
+                    2(⌊log₂ n⌋ + 1) ≤ 2 log₂ n + 2 ≤ 4 log₂ n
+                  </p>
+                </li>
+                <li>
+                  <strong>Ω(log n)</strong> — untuk n ≥ 1, dengan c = 2 dan
+                  n₀ = 1:
+                  <p class="formula">2(⌊log₂ n⌋ + 1) ≥ 2 log₂ n</p>
+                </li>
+                <li>
+                  <strong>Θ(log n)</strong> — dengan c₁ = 2, c₂ = 4, dan
+                  n₀ = 2:
+                  <p class="formula">
+                    2 log₂ n ≤ 2(⌊log₂ n⌋ + 1) ≤ 4 log₂ n
+                  </p>
+                </li>
+              </ul>
+
+              <h3 class="analysis-subtitle">Pseudocode</h3>
+              <pre class="code-block"><code>function binarySearchIterative(sorted, target):
+  low ← 0
+  high ← length(sorted) − 1
+  comparisons ← 0
+  while low ≤ high:
+    mid ← low + ⌊(high − low) / 2⌋
+    value ← sorted[mid]
+    comparisons ← comparisons + 1
+    if value = target: return (mid, comparisons)
+    comparisons ← comparisons + 1
+    if target &lt; value: high ← mid − 1
+    else: low ← mid + 1
+  return (−1, comparisons)</code></pre>
+
+              <h3 class="analysis-subtitle">Kompleksitas ruang</h3>
+              <p class="analysis-text">
+                Hanya variabel <code>low</code>, <code>high</code>,
+                <code>mid</code>, <code>value</code>, dan
+                <code>comparisons</code> → <strong>O(1)</strong>.
+              </p>
+            </section>
+
+            <section
+              class="panel analysis-panel"
+              aria-labelledby="analysis-recursive-title"
+            >
+              <h2 id="analysis-recursive-title" class="panel-title">
+                Binary search rekursif
+              </h2>
+              <p class="analysis-text">
+                Biaya satu pemanggilan: 0 perbandingan untuk base case
+                <code>low &gt; high</code>, 1 perbandingan jika
+                <code>value === target</code>, dan 2 perbandingan ditambah
+                satu panggilan rekursif jika belum cocok. Kasus terburuk:
+              </p>
+              <p class="formula">T(1) = 2
+T(n) = T(n/2) + 2, untuk n = 2^k, k &gt; 0</p>
+
+              <h3 class="analysis-subtitle">Metode substitusi</h3>
+              <p class="formula">T(n) = T(n/2) + 2
+     = T(n/4) + 4
+     = T(n/8) + 6
+     …
+     = T(n/2^i) + 2i</p>
+              <p class="analysis-text">
+                Ambil <code>i = log₂ n</code> sehingga
+                <code>n / 2^i = 1</code>:
+              </p>
+              <p class="formula">T(n) = 2 + 2 log₂ n = 2(log₂ n + 1)</p>
+
+              <h3 class="analysis-subtitle">Best, worst, average case</h3>
+              <p class="analysis-text">
+                Aturan pemilihan <code>mid</code> dan hitungan perbandingan
+                identik dengan versi iteratif, sehingga:
+              </p>
+              <ul class="analysis-list">
+                <li><strong>Best case</strong>: 1 perbandingan → Θ(1).</li>
+                <li>
+                  <strong>Worst case</strong>: <code>2(⌊log₂ n⌋ + 1)</code> →
+                  Θ(log n).
+                </li>
+                <li>
+                  <strong>Average case</strong>:
+                  <code>2 log₂(n + 1) − 3 + 2 log₂(n + 1)/n</code> → Θ(log n).
+                </li>
+              </ul>
+
+              <h3 class="analysis-subtitle">Pseudocode</h3>
+              <pre class="code-block"><code>function binarySearchRecursive(sorted, target):
+  function search(low, high):
+    if low &gt; high: return (−1, 0)
+    mid ← low + ⌊(high − low) / 2⌋
+    value ← sorted[mid]
+    if value = target: return (mid, 1)
+    if target &lt; value: next ← search(low, mid − 1)
+    else: next ← search(mid + 1, high)
+    return (next.index, next.comparisons + 2)
+  return search(0, length(sorted) − 1)</code></pre>
+
+              <h3 class="analysis-subtitle">Kompleksitas ruang</h3>
+              <p class="analysis-text">
+                Setiap pemanggilan rekursif menyimpan satu frame
+                (<code>low</code>, <code>high</code>, <code>mid</code>,
+                <code>value</code>, <code>next</code>). Kedalaman maksimum =
+                <code>⌊log₂ n⌋ + 1</code> → ruang tambahan
+                <strong>O(log n)</strong>; untuk <em>n</em> = 100.000
+                kedalamannya 17 level.
+              </p>
+            </section>
+          </div>
+
+          <section
+            class="panel analysis-panel"
+            aria-labelledby="analysis-verify-title"
+          >
+            <h2 id="analysis-verify-title" class="panel-title">
+              Verifikasi terhadap implementasi
+            </h2>
+            <div class="analysis-tables">
+              <div>
+                <h3 class="analysis-subtitle">
+                  Worst case (target tidak ada)
+                </h3>
+                <div class="table-border">
+                  <table class="compare-table analysis-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">n</th>
+                        <th scope="col">⌊log₂ n⌋</th>
+                        <th scope="col">Iteratif</th>
+                        <th scope="col">Rekursif</th>
+                        <th scope="col">Rumus 2(⌊log₂ n⌋ + 1)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">1</th>
+                        <td data-label="⌊log₂ n⌋">0</td>
+                        <td data-label="Iteratif">2</td>
+                        <td data-label="Rekursif">2</td>
+                        <td data-label="Rumus">2</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">10</th>
+                        <td data-label="⌊log₂ n⌋">3</td>
+                        <td data-label="Iteratif">8</td>
+                        <td data-label="Rekursif">8</td>
+                        <td data-label="Rumus">8</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">100</th>
+                        <td data-label="⌊log₂ n⌋">6</td>
+                        <td data-label="Iteratif">14</td>
+                        <td data-label="Rekursif">14</td>
+                        <td data-label="Rumus">14</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">1.000</th>
+                        <td data-label="⌊log₂ n⌋">9</td>
+                        <td data-label="Iteratif">20</td>
+                        <td data-label="Rekursif">20</td>
+                        <td data-label="Rumus">20</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">10.000</th>
+                        <td data-label="⌊log₂ n⌋">13</td>
+                        <td data-label="Iteratif">28</td>
+                        <td data-label="Rekursif">28</td>
+                        <td data-label="Rumus">28</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">100.000</th>
+                        <td data-label="⌊log₂ n⌋">16</td>
+                        <td data-label="Iteratif">34</td>
+                        <td data-label="Rekursif">34</td>
+                        <td data-label="Rumus">34</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="analysis-subtitle">
+                  Average case (pohon sempurna n = 2^k − 1)
+                </h3>
+                <div class="table-border">
+                  <table class="compare-table analysis-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">n</th>
+                        <th scope="col">k</th>
+                        <th scope="col">Rata-rata dari kode</th>
+                        <th scope="col">Rumus 2k − 3 + 2k/(2^k − 1)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">7</th>
+                        <td data-label="k">3</td>
+                        <td data-label="Rata-rata dari kode">3,857</td>
+                        <td data-label="Rumus">3,857</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">15</th>
+                        <td data-label="k">4</td>
+                        <td data-label="Rata-rata dari kode">5,533</td>
+                        <td data-label="Rumus">5,533</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">1.023</th>
+                        <td data-label="k">10</td>
+                        <td data-label="Rata-rata dari kode">17,020</td>
+                        <td data-label="Rumus">17,020</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="panel analysis-panel"
+            aria-labelledby="analysis-compare-title"
+          >
+            <h2 id="analysis-compare-title" class="panel-title">
+              Iteratif vs rekursif
+            </h2>
+            <div class="table-border">
+              <table class="compare-table analysis-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Aspek</th>
+                    <th scope="col">Iteratif</th>
+                    <th scope="col">Rekursif</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Kelas waktu</th>
+                    <td data-label="Iteratif">Θ(log n)</td>
+                    <td data-label="Rekursif">Θ(log n)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Best case</th>
+                    <td data-label="Iteratif">1 perbandingan</td>
+                    <td data-label="Rekursif">1 perbandingan</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Worst case</th>
+                    <td data-label="Iteratif">2(⌊log₂ n⌋ + 1)</td>
+                    <td data-label="Rekursif">2(⌊log₂ n⌋ + 1)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Perbandingan pada input sama</th>
+                    <td data-label="Iteratif">identik</td>
+                    <td data-label="Rekursif">identik</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Ruang tambahan</th>
+                    <td data-label="Iteratif">O(1)</td>
+                    <td data-label="Rekursif">O(log n) (call stack)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Risiko stack overflow</th>
+                    <td data-label="Iteratif">tidak ada</td>
+                    <td data-label="Rekursif">
+                      ada bila kedalaman sangat besar (aman untuk n ≤ 100.000)
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="analysis-conclusion">
+              Keduanya <strong>Θ(log n)</strong>. Iteratif hemat memori dengan
+              ruang <strong>O(1)</strong>, sedangkan rekursif mencerminkan
+              strategi <em>divide and conquer</em> tetapi membayar call stack
+              <strong>O(log n)</strong>.
+            </p>
+          </section>
+        </div>
       </section>
 
       <p class="footnote caption">
