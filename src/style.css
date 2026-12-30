@@ -270,7 +270,7 @@ dd {
   gap: 12px;
 }
 
-.btn-link {
+.btn-primary.btn-link {
   width: auto;
   text-decoration: none;
 }
@@ -331,12 +331,12 @@ dd {
 }
 
 .compare-value {
-  font-size: clamp(30px, 1.5vw + 24px, 42px);
+  font-size: clamp(26px, 1.1vw + 18px, 36px);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums lining-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .compare-divider {
@@ -532,6 +532,10 @@ dd {
   padding-left: 20px;
   font-size: 15px;
   line-height: 1.6;
+}
+
+.analysis-list li {
+  min-width: 0;
 }
 
 .analysis-list li::marker {
