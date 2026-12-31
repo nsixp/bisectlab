@@ -4,9 +4,11 @@
   "total_rows": 1426337,
   "valid_price_rows": 1393565,
   "sampled_rows": 100000,
-  "skipped_rows": 0,
+  "skipped_rows": 32772,
   "sample_seed": 42,
   "min_price": 0.01,
   "max_price": 19731.81,
-  "categories": 248
+  "categories": 248,
+  "sample_min_price": 0.09,
+  "sample_max_price": 11998.0
 }

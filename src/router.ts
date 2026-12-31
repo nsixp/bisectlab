@@ -10,22 +10,26 @@ const TITLES: Record<Route, string> = {
 };
 
 export function parseRoute(hash: string): Route {
-  const path = hash.startsWith('#') ? hash.slice(1) : hash;
+  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+  const path = raw.length > 1 && raw.endsWith('/') ? raw.slice(0, -1) : raw;
   return (ROUTES as readonly string[]).includes(path) ? (path as Route) : '/';
 }
 
-export function initRouter(): void {
-  const render = () => {
-    const hash = window.location.hash;
-    const known = ROUTES.some((route) => `#${route}` === hash);
-    if (!known) history.replaceState(null, '', '#/');
+export function initRouter(onRouteChange?: (route: Route) => void): void {
+  const render = (moveFocus: boolean) => {
     const route = parseRoute(window.location.hash);
-
-    for (const page of document.querySelectorAll<HTMLElement>('.page[data-route]')) {
-      page.hidden = page.dataset.route !== route;
+    const target = `#${route}`;
+    if (window.location.hash !== target) {
+      history.replaceState(null, '', target);
     }
 
-    const target = `#${route}`;
+    let activePage: HTMLElement | null = null;
+    for (const page of document.querySelectorAll<HTMLElement>('.page[data-route]')) {
+      const isMatch = page.dataset.route === route;
+      page.hidden = !isMatch;
+      if (isMatch) activePage = page;
+    }
+
     for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-nav]')) {
       if (link.getAttribute('href') === target) {
         link.setAttribute('aria-current', 'page');
@@ -36,8 +40,15 @@ export function initRouter(): void {
 
     document.title = TITLES[route];
     window.scrollTo(0, 0);
+
+    if (moveFocus && activePage) {
+      const heading = activePage.querySelector<HTMLElement>('h1[tabindex="-1"]');
+      heading?.focus({ preventScroll: true });
+    }
+
+    onRouteChange?.(route);
   };
 
-  window.addEventListener('hashchange', render);
-  render();
+  window.addEventListener('hashchange', () => render(true));
+  render(false);
 }

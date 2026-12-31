@@ -9,6 +9,7 @@ O(seluruh dataset).
 import argparse
 import csv
 import json
+import math
 import random
 from collections import Counter
 from datetime import datetime, timezone
@@ -44,6 +45,9 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    if args.n <= 0:
+        raise ValueError("--n harus bilangan bulat positif (> 0)")
+
     rng = random.Random(args.seed)
 
     reservoir: list[dict[str, object]] = []
@@ -54,11 +58,11 @@ def main() -> None:
     max_price = float("-inf")
     categories: Counter[int] = Counter()
 
-    with args.csv.open(newline="", encoding="utf-8") as handle:
+    with args.csv.open(newline="", encoding="utf-8-sig") as handle:
         for row in csv.DictReader(handle):
             total += 1
             try:
-                asin = row["asin"]
+                asin = row["asin"].strip()
                 title = row["title"].strip()
                 price = float(row["price"])
                 stars = float(row["stars"])
@@ -68,7 +72,13 @@ def main() -> None:
                 skipped += 1
                 continue
 
-            if not asin or price <= 0:
+            if (
+                not asin
+                or not math.isfinite(price)
+                or price <= 0
+                or not math.isfinite(stars)
+            ):
+                skipped += 1
                 continue
 
             product = {
@@ -92,11 +102,25 @@ def main() -> None:
                 if index < args.n:
                     reservoir[index] = product
 
+    if valid == 0:
+        min_price = 0.0
+        max_price = 0.0
+
+    sample_prices = [float(item["price"]) for item in reservoir]  # type: ignore[arg-type]
+    sample_min_price = min(sample_prices) if sample_prices else 0.0
+    sample_max_price = max(sample_prices) if sample_prices else 0.0
+
     reservoir.sort(key=lambda item: str(item["asin"]))
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as handle:
-        json.dump(reservoir, handle, ensure_ascii=False, separators=(",", ":"))
+        json.dump(
+            reservoir,
+            handle,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
 
     summary = {
         "source": args.csv.name,
@@ -108,10 +132,12 @@ def main() -> None:
         "sample_seed": args.seed,
         "min_price": min_price,
         "max_price": max_price,
+        "sample_min_price": sample_min_price,
+        "sample_max_price": sample_max_price,
         "categories": len(categories),
     }
     with args.summary.open("w", encoding="utf-8") as handle:
-        json.dump(summary, handle, indent=2, ensure_ascii=False)
+        json.dump(summary, handle, indent=2, ensure_ascii=False, allow_nan=False)
 
     size_mb = args.out.stat().st_size / 1_000_000
     print(f"baris dibaca     : {total:,}")

@@ -17,6 +17,7 @@
     />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
     <header class="site-header">
       <a class="brand" href="#/">
         <span class="ring-mark" aria-hidden="true"></span>
@@ -31,12 +32,12 @@
       <span id="status" class="status-chip" role="status">Memuat data…</span>
     </header>
 
-    <main class="container">
+    <main class="container" id="main-content">
       <section class="page" data-route="/">
         <div class="hero">
           <div class="hero-copy">
             <p class="eyebrow">Tugas Besar AKA · Topik 18</p>
-            <h1 class="hero-title">Binary Search pada harga produk Amazon</h1>
+            <h1 class="hero-title" tabindex="-1">Binary Search pada harga produk Amazon</h1>
             <p class="hero-desc">
               BisectLab membandingkan pencarian linear dan binary search pada
               ribuan harga produk Amazon Products Dataset 2023 — lengkap dengan
@@ -170,7 +171,7 @@
       <section class="page" data-route="/cari" hidden>
         <header class="page-head">
           <p class="eyebrow">Cari</p>
-          <h1 class="page-title">Pencarian Binary Search</h1>
+          <h1 class="page-title" tabindex="-1">Pencarian Binary Search</h1>
         </header>
 
         <div class="grid">
@@ -507,7 +508,7 @@
       <section class="page" data-route="/benchmark" hidden>
         <header class="page-head">
           <p class="eyebrow">Benchmark</p>
-          <h1 class="page-title">Running time iteratif vs rekursif</h1>
+          <h1 class="page-title" tabindex="-1">Running time iteratif vs rekursif</h1>
         </header>
 
         <section
@@ -743,7 +744,7 @@
       <section class="page" data-route="/analisis" hidden>
         <header class="page-head">
           <p class="eyebrow">Analisis</p>
-          <h1 class="page-title">Analisis kompleksitas</h1>
+          <h1 class="page-title" tabindex="-1">Analisis kompleksitas</h1>
           <p class="page-lead">
             Ukuran masukan <em>n</em> = jumlah data terurut yang dicari.
             Operasi dasar = perbandingan kunci target dengan elemen.
@@ -1109,10 +1110,12 @@ T(n) = T(n/2) + 2, untuk n = 2^k, k &gt; 0</p>
         </div>
       </section>
 
-      <p class="footnote caption">
-        Data berasal dari sampel 100.000 produk Amazon Products Dataset 2023,
-        diurutkan berdasarkan harga.
-      </p>
+      <footer class="footnote caption">
+        <p>
+          Data berasal dari sampel 100.000 produk Amazon Products Dataset 2023,
+          diurutkan berdasarkan harga.
+        </p>
+      </footer>
     </main>
 
     <script type="module" src="/src/main.ts"></script>

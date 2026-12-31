@@ -76,11 +76,12 @@ function maxComparisonsFor(n: number): number {
 }
 
 function median(values: number[]): number {
+  if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 0
-    ? (sorted[middle - 1] + sorted[middle]) / 2
-    : sorted[middle];
+    ? (sorted[middle - 1]! + sorted[middle]!) / 2
+    : sorted[middle]!;
 }
 
 function formatSignedPercent(value: number): string {
@@ -389,7 +390,7 @@ function renderComparisonsChart(rows: ResultRow[]): void {
 function renderResults(rows: ResultRow[], scenario: Scenario): void {
   const totalDiff =
     rows.reduce((sum, row) => sum + row.diffPercent, 0) / rows.length;
-  const largestN = rows[rows.length - 1].n;
+  const largestN = rows[rows.length - 1]?.n ?? 1;
   const label = SCENARIO_LABELS[scenario];
 
   resultsEl.hidden = false;
@@ -421,11 +422,16 @@ async function runBenchmark(): Promise<void> {
 
   running = true;
   updateRunState();
-  setStatus('Mengukur…');
-  await new Promise((resolve) => setTimeout(resolve, 0));
 
   try {
-    const rows: ResultRow[] = sizes.map((n) => {
+    const rows: ResultRow[] = [];
+    for (let i = 0; i < sizes.length; i++) {
+      const n = sizes[i]!;
+      setStatus(
+        `Mengukur n = ${numberFormat.format(n)} (${i + 1}/${sizes.length})…`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
       const rounds = Array.from({ length: ROUNDS }, () =>
         benchmarkScenario(
           prices,
@@ -438,21 +444,22 @@ async function runBenchmark(): Promise<void> {
         median(rounds.map((round) => round.iterative.averageMs)) * 1000;
       const recursiveUs =
         median(rounds.map((round) => round.recursive.averageMs)) * 1000;
-      const first = rounds[0];
+      const first = rounds[0]!;
+      const diffPercent =
+        iterativeUs > 0
+          ? ((recursiveUs - iterativeUs) / iterativeUs) * 100
+          : 0;
 
-      return {
+      rows.push({
         n,
         iterativeUs,
         recursiveUs,
-        diffPercent:
-          iterativeUs > 0
-            ? ((recursiveUs - iterativeUs) / iterativeUs) * 100
-            : 0,
+        diffPercent: Number.isFinite(diffPercent) ? diffPercent : 0,
         iterativeComparisons: first.iterative.comparisons,
         recursiveComparisons: first.recursive.comparisons,
         maxComparisons: maxComparisonsFor(n),
-      };
-    });
+      });
+    }
 
     lastRows = rows;
     lastScenario = scenario;
@@ -480,7 +487,7 @@ function downloadCsv(): void {
       row.n,
       row.iterativeUs.toFixed(3),
       row.recursiveUs.toFixed(3),
-      row.diffPercent.toFixed(2),
+      (Number.isFinite(row.diffPercent) ? row.diffPercent : 0).toFixed(2),
       row.iterativeComparisons.toFixed(2),
       row.maxComparisons.toFixed(2),
     ].join(','),
@@ -496,7 +503,7 @@ function downloadCsv(): void {
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function initBenchmarkPage(): void {

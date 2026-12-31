@@ -8,7 +8,8 @@ const $ = <T extends HTMLElement>(selector: string): T => {
 };
 
 export function updateHome(summary: DatasetSummary, maxN: number): void {
-  const maxComparisons = 2 * (Math.floor(Math.log2(maxN)) + 1);
+  const maxComparisons =
+    maxN > 0 ? 2 * (Math.floor(Math.log2(maxN)) + 1) : 0;
 
   $<HTMLElement>('#home-total-rows').textContent = numberFormat.format(
     summary.total_rows,
@@ -25,4 +26,17 @@ export function updateHome(summary: DatasetSummary, maxN: number): void {
   $<HTMLElement>('#home-linear-steps').textContent = numberFormat.format(maxN);
   $<HTMLElement>('#home-binary-comparisons').textContent =
     numberFormat.format(maxComparisons);
+}
+
+export function setHomeUnavailable(): void {
+  for (const id of [
+    '#home-total-rows',
+    '#home-sampled',
+    '#home-categories',
+    '#home-price-range',
+    '#home-linear-steps',
+    '#home-binary-comparisons',
+  ]) {
+    $<HTMLElement>(id).textContent = 'Gagal dimuat';
+  }
 }

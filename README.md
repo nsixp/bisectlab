@@ -33,7 +33,7 @@ Sumber: Amazon Products Dataset 2023.
 | Baris dengan `price > 0` | 1.393.565 |
 | Sampel yang dipakai | 100.000 |
 | Metode | Reservoir sampling, seed 42 |
-| Rentang harga sampel | $0,01 – $19.731,81 |
+| Rentang harga baris valid | $0,01 – $19.731,81 |
 | Kategori | 248 |
 
 Sampel diambil dengan `scripts/preprocess.py`, lalu disimpan di `public/data/products.json` beserta ringkasannya di `public/data/summary.json`.
@@ -62,7 +62,8 @@ Prasyarat: Node.js dan npm.
 ```bash
 npm install
 npm run dev       # server pengembangan Vite
-npm test          # 36 unit test Vitest
+npm test          # unit test Vitest
+npm run typecheck # pemeriksaan tipe TypeScript
 npm run build     # type check (tsc) + build produksi ke dist/
 npm run preview   # pratinjau hasil build
 ```
@@ -79,7 +80,7 @@ src/
   data.ts                  tipe data, loadProducts, loadSummary, buildPriceDataset
   search.ts                binarySearchIterative dan binarySearchRecursive
   trace.ts                 traceSearch untuk langkah pencarian
-  benchmark.ts             benchmark, skenario best/average/worst, CSV
+  benchmark.ts             benchmark dan skenario best/average/worst
   format.ts                formatter Intl untuk angka, harga, dan waktu
   pages/
     home.ts                ringkasan Beranda
@@ -91,7 +92,7 @@ src/
 
 ## Test
 
-`npm test` menjalankan 36 unit test di 5 file: dataset (`data.test.ts`), pencarian (`search.test.ts`), trace (`trace.test.ts`), benchmark (`benchmark.test.ts`), dan router (`router.test.ts`).
+`npm test` menjalankan unit test di 6 file: dataset (`data.test.ts`), pencarian (`search.test.ts`), trace (`trace.test.ts`), benchmark (`benchmark.test.ts`), router (`router.test.ts`), dan format (`format.test.ts`). Untuk pengujian skrip Python tersedia `python -m unittest scripts/test_preprocess.py`.
 
 ## Tech Stack
 

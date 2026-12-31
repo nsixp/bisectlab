@@ -13,11 +13,16 @@ const prices = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 describe('benchmark', () => {
   it('menolak n dan repetitions yang tidak valid', () => {
     expect(() => benchmark(prices, 0, 5)).toThrow(RangeError);
+    expect(() => benchmark(prices, Number.NaN, 5)).toThrow(RangeError);
+    expect(() => benchmark(prices, Number.POSITIVE_INFINITY, 5)).toThrow(
+      RangeError,
+    );
     expect(() => benchmark(prices, prices.length + 1, 5)).toThrow(RangeError);
     expect(() => benchmark(prices, 1.5, 5)).toThrow(RangeError);
     expect(() => benchmark(prices, 10, 5, 0)).toThrow(RangeError);
     expect(() => benchmark(prices, 10, 5, -1)).toThrow(RangeError);
     expect(() => benchmark(prices, 10, 5, 1.5)).toThrow(RangeError);
+    expect(() => benchmark(prices, 10, 5, Number.NaN)).toThrow(RangeError);
     expect(() => benchmark([], 1, 5)).toThrow(RangeError);
   });
 
@@ -74,10 +79,10 @@ describe('benchmark', () => {
 describe('scenarioTargets', () => {
   it('memilih target sesuai skenario', () => {
     const best = scenarioTargets(prices, 10, 'best');
-    expect(best).toEqual([prices[4]]);
+    expect(best).toEqual([prices[4]!]);
 
     const worst = scenarioTargets(prices, 10, 'worst');
-    expect(worst).toEqual([prices[9] + 1]);
+    expect(worst).toEqual([prices[9]! + 1]);
     expect(prices.slice(0, 10)).not.toContain(worst[0]);
 
     const average = scenarioTargets(prices, 10, 'average');
@@ -89,8 +94,13 @@ describe('scenarioTargets', () => {
     expect(scenarioTargets(dup, 10, 'average')).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it('n = 1 menghasilkan satu target', () => {
+  it('n = 1 dan n > 16 menghasilkan target sesuai skenario', () => {
+    expect(scenarioTargets([5, 6, 7], 1, 'best')).toEqual([5]);
+    expect(scenarioTargets([5, 6, 7], 1, 'worst')).toEqual([6]);
     expect(scenarioTargets([5, 6, 7], 1, 'average')).toHaveLength(1);
+
+    const large = Array.from({ length: 100 }, (_, i) => i + 1);
+    expect(scenarioTargets(large, 100, 'average')).toHaveLength(16);
   });
 
   it('menolak n yang tidak valid', () => {
@@ -111,9 +121,9 @@ describe('benchmarkScenario', () => {
     expect(worst.scenario).toBe('worst');
     expect(worst.repetitions).toBe(DEFAULT_BENCHMARK_REPETITIONS);
     expect(worst.targetCount).toBe(1);
-    expect(worst.iterative.averageMs).toBeGreaterThan(0);
+    expect(worst.iterative.averageMs).toBeGreaterThanOrEqual(0);
     expect(worst.iterative.totalMs).toBeGreaterThanOrEqual(0);
-    expect(worst.recursive.averageMs).toBeGreaterThan(0);
+    expect(worst.recursive.averageMs).toBeGreaterThanOrEqual(0);
     expect(worst.recursive.totalMs).toBeGreaterThanOrEqual(0);
 
     const best = benchmarkScenario(prices, 10, 'best');

@@ -50,6 +50,8 @@ function assertN(prices: readonly number[], n: number): void {
   }
 }
 
+const WARMUP_REPETITIONS = 1_000;
+
 function measure(
   algorithm: SearchAlgo,
   sorted: readonly number[],
@@ -57,10 +59,21 @@ function measure(
   repetitions: number,
 ): BenchmarkResult {
   const { index, comparisons } = algorithm(sorted, target);
+  const warmup = Math.min(repetitions, WARMUP_REPETITIONS);
+  let sink = 0;
+
+  for (let i = 0; i < warmup; i++) {
+    sink ^= algorithm(sorted, target).index;
+  }
 
   const start = performance.now();
-  for (let i = 0; i < repetitions; i++) algorithm(sorted, target);
+  for (let i = 0; i < repetitions; i++) {
+    sink ^= algorithm(sorted, target).index;
+  }
   const totalMs = performance.now() - start;
+  if (sink === Number.MAX_SAFE_INTEGER) {
+    throw new Error('unreachable');
+  }
 
   return { index, comparisons, totalMs, averageMs: totalMs / repetitions };
 }
@@ -72,9 +85,7 @@ export function benchmark(
   target: number,
   repetitions = DEFAULT_REPETITIONS,
 ): BenchmarkRow {
-  if (!Number.isInteger(n) || n < 1 || n > prices.length) {
-    throw new RangeError(`n harus bilangan bulat 1..${prices.length}`);
-  }
+  assertN(prices, n);
   if (!Number.isInteger(repetitions) || repetitions < 1) {
     throw new RangeError('repetitions harus bilangan bulat >= 1');
   }
@@ -97,12 +108,15 @@ export function scenarioTargets(
 ): number[] {
   assertN(prices, n);
 
-  if (scenario === 'best') return [prices[Math.floor((n - 1) / 2)]];
-  if (scenario === 'worst') return [prices[n - 1] + 1];
+  if (scenario === 'best') return [prices[Math.floor((n - 1) / 2)]!];
+  if (scenario === 'worst') {
+    const max = prices[n - 1]!;
+    return [Number.isFinite(max) ? max + Math.max(1, Math.abs(max) * 1e-9) : Number.NaN];
+  }
 
   const targets: number[] = [];
   for (let i = 0; i < 16; i++) {
-    targets.push(prices[Math.floor((i * (n - 1)) / 15)]);
+    targets.push(prices[Math.floor((i * (n - 1)) / 15)]!);
   }
   return [...new Set(targets)];
 }
@@ -114,16 +128,27 @@ function measureScenario(
   repetitions: number,
 ): ScenarioResult {
   let comparisons = 0;
+  let sink = 0;
   for (const target of targets) {
-    comparisons += algorithm(sorted, target).comparisons;
+    const res = algorithm(sorted, target);
+    comparisons += res.comparisons;
+    sink ^= res.index;
   }
   comparisons /= targets.length;
 
+  const warmup = Math.min(repetitions, WARMUP_REPETITIONS);
+  for (let i = 0; i < warmup; i++) {
+    sink ^= algorithm(sorted, targets[i % targets.length]!).index;
+  }
+
   const start = performance.now();
   for (let i = 0; i < repetitions; i++) {
-    algorithm(sorted, targets[i % targets.length]);
+    sink ^= algorithm(sorted, targets[i % targets.length]!).index;
   }
   const totalMs = performance.now() - start;
+  if (sink === Number.MAX_SAFE_INTEGER) {
+    throw new Error('unreachable');
+  }
 
   return { comparisons, totalMs, averageMs: totalMs / repetitions };
 }

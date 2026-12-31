@@ -42,6 +42,9 @@ const presetChips = [
 const targetChips = [
   ...document.querySelectorAll<HTMLButtonElement>('[data-target-preset]'),
 ];
+const algorithmRadios = [
+  ...document.querySelectorAll<HTMLInputElement>('input[name="algorithm"]'),
+];
 
 const resultEmpty = $<HTMLParagraphElement>('#result-empty');
 const resultBody = $<HTMLDivElement>('#result-body');
@@ -100,17 +103,26 @@ function syncPresets() {
   }
 }
 
+function setFormControlsDisabled(disabled: boolean) {
+  nInput.disabled = disabled;
+  targetInput.disabled = disabled;
+  searchButton.disabled = disabled;
+  for (const chip of presetChips) chip.disabled = disabled;
+  for (const chip of targetChips) chip.disabled = disabled;
+  for (const radio of algorithmRadios) radio.disabled = disabled;
+}
+
 function presetTarget(kind: TargetPreset): number | null {
   if (prices.length === 0) return null;
   switch (kind) {
     case 'min':
-      return prices[0];
+      return prices[0]!;
     case 'median':
-      return prices[Math.floor(prices.length / 2)];
+      return prices[Math.floor(prices.length / 2)]!;
     case 'max':
-      return prices[prices.length - 1];
+      return prices[prices.length - 1]!;
     case 'missing':
-      return prices[prices.length - 1] + 1;
+      return prices[prices.length - 1]! + 1;
   }
 }
 
@@ -184,13 +196,13 @@ function renderResult(
   resultStatus.textContent = found ? 'Ditemukan' : 'Tidak ditemukan';
   resultStatus.className = `status-chip ${found ? 'is-success' : 'is-error'}`;
 
-  productWell.hidden = !found;
+  const product = found ? products[selected.index] : undefined;
+  productWell.hidden = !product;
   metricIndex.textContent = String(selected.index);
   metricComparisons.textContent = String(selected.comparisons);
   metricTime.textContent = timeFormat.format(selected.averageMs * 1000);
 
-  if (found) {
-    const product = products[selected.index];
+  if (product) {
     productInitials.textContent =
       product.title.trim().charAt(0).toUpperCase() || '?';
     productTitle.textContent = product.title;
@@ -216,6 +228,7 @@ function renderResult(
 
 export function initSearchPage(): void {
   repetitionsCount.textContent = numberFormat.format(REPETITIONS);
+  setFormControlsDisabled(true);
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -245,6 +258,13 @@ export function initSearchPage(): void {
     if (targetInput.value.trim() === '' || !Number.isFinite(target)) {
       showError(targetInput, targetError, 'Target harga harus berupa angka.');
       valid = false;
+    } else if (target < 0) {
+      showError(
+        targetInput,
+        targetError,
+        'Target harga tidak boleh negatif.',
+      );
+      valid = false;
     }
 
     if (!valid) {
@@ -254,9 +274,9 @@ export function initSearchPage(): void {
       return;
     }
 
-    const algorithm = form.querySelector<HTMLInputElement>(
-      'input[name="algorithm"]:checked',
-    )!.value;
+    const algorithm =
+      form.querySelector<HTMLInputElement>('input[name="algorithm"]:checked')
+        ?.value ?? 'iterative';
     const row = benchmark(prices, n, target, REPETITIONS);
 
     renderResult(row, n, target, algorithm);
@@ -301,21 +321,25 @@ export function setSearchData(
 
   nHint.textContent = `Bilangan bulat 1–${numberFormat.format(prices.length)}, diambil dari n produk termurah.`;
   targetHint.textContent =
-    `Rentang harga data: ${priceFormat.format(prices[0])} – ` +
-    `${priceFormat.format(prices[prices.length - 1])}.`;
-  targetInput.value = prices[Math.floor(prices.length / 2)].toFixed(2);
-  for (const chip of targetChips) chip.disabled = false;
+    `Rentang harga data: ${priceFormat.format(prices[0]!)} – ` +
+    `${priceFormat.format(prices[prices.length - 1]!)}.`;
+  targetInput.value = prices[Math.floor(prices.length / 2)]!.toFixed(2);
+  setFormControlsDisabled(false);
   syncTargetPresets();
   resultEmpty.textContent =
     'Isi ukuran input dan target harga, lalu tekan Cari.';
-  searchButton.disabled = false;
   syncPresets();
 }
 
 export function setSearchUnavailable(): void {
+  products = [];
+  prices = [];
   resultEmpty.hidden = false;
   resultEmpty.textContent =
     'Data gagal dimuat. Muat ulang halaman untuk mencoba lagi.';
   resultBody.hidden = true;
-  searchButton.disabled = true;
+  tableEmpty.hidden = false;
+  tableWrap.hidden = true;
+  tracePanel.hidden = true;
+  setFormControlsDisabled(true);
 }

@@ -1507,5 +1507,40 @@ dd {
   *::before,
   *::after {
     transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 120ms ease;
+}
+
+.skip-link:focus-visible {
+  top: 12px;
+}
+
+@media print {
+  .skip-link,
+  .site-header,
+  .hero-actions,
+  .btn-primary,
+  .btn-secondary,
+  .chip {
+    display: none !important;
+  }
+
+  .container {
+    max-width: 100%;
+    padding: 0;
   }
 }

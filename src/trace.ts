@@ -26,7 +26,7 @@ export function traceSearch(
 
   while (low <= high) {
     const mid = low + Math.floor((high - low) / 2);
-    const value = sorted[mid];
+    const value = sorted[mid]!;
 
     comparisons++;
     if (value === target) {

@@ -55,6 +55,20 @@ describe('traceSearch', () => {
         },
       ],
     });
+    expect(traceSearch([7], 9)).toEqual({
+      index: -1,
+      comparisons: 2,
+      steps: [
+        {
+          low: 0,
+          high: 0,
+          mid: 0,
+          value: 7,
+          comparisons: 2,
+          outcome: 'right',
+        },
+      ],
+    });
   });
 
   it('target di tengah ditemukan pada langkah pertama', () => {
@@ -90,6 +104,11 @@ describe('traceSearch', () => {
 
     expect(trace.index).toBe(-1);
     expect(trace.comparisons).toBe(6);
+    expect(trace.steps.map((step) => step.outcome)).toEqual([
+      'right',
+      'left',
+      'left',
+    ]);
     expect(trace.steps.some((step) => step.outcome === 'found')).toBe(false);
   });
 
@@ -98,6 +117,21 @@ describe('traceSearch', () => {
 
     expect(trace.index).toBe(6);
     expect(trace.comparisons).toBe(5);
-    expect(trace.steps.at(-1)?.outcome).toBe('found');
+    expect(trace.steps.map((step) => step.outcome)).toEqual([
+      'right',
+      'right',
+      'found',
+    ]);
+  });
+
+  it('menjaga invarian low <= mid <= high dan value === sorted[mid]', () => {
+    for (const target of [0, 1, 4, 7, 10, 13, 20]) {
+      const trace = traceSearch(sorted, target);
+      for (const step of trace.steps) {
+        expect(step.low).toBeLessThanOrEqual(step.mid);
+        expect(step.mid).toBeLessThanOrEqual(step.high);
+        expect(step.value).toBe(sorted[step.mid]);
+      }
+    }
   });
 });

@@ -13,7 +13,7 @@ export function binarySearchIterative(
 
   while (low <= high) {
     const mid = low + Math.floor((high - low) / 2);
-    const value = sorted[mid];
+    const value = sorted[mid]!;
 
     comparisons++;
     if (value === target) return { index: mid, comparisons };
@@ -34,7 +34,7 @@ export function binarySearchRecursive(
     if (low > high) return { index: -1, comparisons: 0 };
 
     const mid = low + Math.floor((high - low) / 2);
-    const value = sorted[mid];
+    const value = sorted[mid]!;
 
     if (value === target) return { index: mid, comparisons: 1 };
 

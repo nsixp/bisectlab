@@ -15,3 +15,12 @@ export const preciseTimeFormat = new Intl.NumberFormat('id-ID', {
   minimumFractionDigits: 3,
   maximumFractionDigits: 3,
 });
+
+export function formatSafe(
+  formatter: Intl.NumberFormat,
+  value: number,
+  fallback = '—',
+): string {
+  if (!Number.isFinite(value)) return fallback;
+  return formatter.format(value === 0 ? 0 : value);
+}

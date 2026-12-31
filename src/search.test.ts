@@ -43,6 +43,18 @@ describe.each(algorithms)('%s', (_name, search) => {
     expect(dup[result.index]).toBe(2);
   });
 
+  it('array berpanjang genap dan target non-finite', () => {
+    const even = [2, 4, 6, 8];
+    expect(search(even, 2)).toEqual({ index: 0, comparisons: 3 });
+    expect(search(even, 4)).toEqual({ index: 1, comparisons: 1 });
+    expect(search(even, 6)).toEqual({ index: 2, comparisons: 3 });
+    expect(search(even, 8)).toEqual({ index: 3, comparisons: 5 });
+    expect(search(even, 5)).toEqual({ index: -1, comparisons: 4 });
+    expect(search(even, 9)).toEqual({ index: -1, comparisons: 6 });
+    expect(search(even, Number.NaN).index).toBe(-1);
+    expect(search(even, Number.POSITIVE_INFINITY).index).toBe(-1);
+  });
+
   it('perbandingan ≤ 2(⌊log₂ n⌋ + 1) dan hasil benar', () => {
     let seed = 42;
     const rand =
@@ -54,7 +66,7 @@ describe.each(algorithms)('%s', (_name, search) => {
       );
       const bound = 2 * (Math.floor(Math.log2(n)) + 1);
 
-      for (const target of [array[0], array[n - 1], array[n >> 1], -1]) {
+      for (const target of [array[0]!, array[n - 1]!, array[n >> 1]!, -1]) {
         const result = search(array, target);
         expect(result.comparisons).toBeLessThanOrEqual(bound);
         if (result.index === -1) expect(array).not.toContain(target);
@@ -73,7 +85,7 @@ it('iteratif dan rekursif identik pada pencarian acak', () => {
     const array = Array.from({ length: n }, () => Math.floor(rand() * n)).sort(
       (a, b) => a - b,
     );
-    for (const target of [array[0], array[n - 1], array[n >> 1], -1, n + 1]) {
+    for (const target of [array[0]!, array[n - 1]!, array[n >> 1]!, -1, n + 1]) {
       expect(binarySearchRecursive(array, target)).toEqual(
         binarySearchIterative(array, target),
       );
